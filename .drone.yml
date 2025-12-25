@@ -1,0 +1,27 @@
+---
+kind: pipeline
+name: 发布
+steps:
+  - name: docker
+    image: plugins/docker
+    volumes:
+      - name: docker
+        path: /var/run/docker.sock
+    settings:
+      repo: zx-docker-registry.cn-chengdu.cr.aliyuncs.com/zx-tech/boxnode-ssr
+      registry: zx-docker-registry.cn-chengdu.cr.aliyuncs.com
+      dockerfile: Dockerfile
+      tags: ${DRONE_TAG##v}
+      username:
+        from_secret: docker_username
+      password:
+        from_secret: docker_password
+
+volumes:
+  - name: docker
+    host:
+      path: /var/run/docker.sock
+trigger:
+  ref:
+    include:
+      - refs/tags/**
